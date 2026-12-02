@@ -17,31 +17,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      commit_count: ${{ steps.commits.outputs.count }}
+      needed: ${{ steps.gate.outputs.needed }}
       release_version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - id: last_release
-        name: Fetch Last Release
-        run: echo "tag=$(gh release view --json tagName --jq '.tagName')" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - id: commits
-        name: Count Commits
-        run: echo "count=$(git rev-list --count "${LAST_RELEASE}..HEAD")" >> "$GITHUB_OUTPUT"
-        env:
-          LAST_RELEASE: ${{ steps.last_release.outputs.tag }}
+      - id: gate
+        uses: metio/ci/needs-release@bfcb1a4d37c4fd4d5d9c27181191dcad0d04f90c # 2026.11.1211658
+        with:
+          paths: .
       - id: release
         name: Create Release Version
-        if: steps.commits.outputs.count > 0
+        if: steps.gate.outputs.needed == 'true'
         run: echo "version=$(date +'%Y.%-m.%-d')" >> "$GITHUB_OUTPUT"
   build:
     name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
     needs: prepare
-    if: needs.prepare.outputs.commit_count > 0
+    if: needs.prepare.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
