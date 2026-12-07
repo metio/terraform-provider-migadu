@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: gate
-        uses: metio/ci/needs-release@bfcb1a4d37c4fd4d5d9c27181191dcad0d04f90c # 2026.11.1211658
+        uses: metio/ci/needs-release@ca68d4ecc3737498d4c1dba01bc18d92ecf5f627 # 2026.12.6061309
         with:
           paths: .
       - id: release
@@ -75,7 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: metio/ci/breto@ea51f93c544bfae83c8aaa180ea6c5ff2e8da2b3 # 2026.11.29225659
+      - uses: metio/ci/breto@ca68d4ecc3737498d4c1dba01bc18d92ecf5f627 # 2026.12.6061309
         with:
           registries: github:metio/toolchains
       - name: Build Provider
