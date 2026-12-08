@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -147,6 +148,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_receive": schema.BoolAttribute{
 				Description:         "Whether the identity is allowed to receive emails.",
@@ -154,6 +158,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_access_imap": schema.BoolAttribute{
 				Description:         "Whether the identity is allowed to use IMAP.",
@@ -161,6 +168,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_access_pop3": schema.BoolAttribute{
 				Description:         "Whether the identity is allowed to use POP3.",
@@ -168,6 +178,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_access_manage_sieve": schema.BoolAttribute{
 				Description:         "Whether the identity is allowed to manage the mail sieve.",
@@ -175,6 +188,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"password": schema.StringAttribute{
 				Description:         "The password of the identity.",
@@ -204,6 +220,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"footer_plain_body": schema.StringAttribute{
 				Description:         "The footer of the identity in 'text/plain' format.",
@@ -252,11 +271,11 @@ func (r *IdentityResource) Create(ctx context.Context, request resource.CreateRe
 	identity := &model.Identity{
 		LocalPart:            plan.Identity.ValueString(),
 		Name:                 plan.Name.ValueString(),
-		MaySend:              plan.MaySend.ValueBool(),
-		MayReceive:           plan.MayReceive.ValueBool(),
-		MayAccessImap:        plan.MayAccessImap.ValueBool(),
-		MayAccessPop3:        plan.MayAccessPop3.ValueBool(),
-		MayAccessManageSieve: plan.MayAccessManageSieve.ValueBool(),
+		MaySend:              boolOrDefault(plan.MaySend, true),
+		MayReceive:           boolOrDefault(plan.MayReceive, true),
+		MayAccessImap:        boolOrDefault(plan.MayAccessImap, true),
+		MayAccessPop3:        boolOrDefault(plan.MayAccessPop3, true),
+		MayAccessManageSieve: boolOrDefault(plan.MayAccessManageSieve, false),
 		Password:             plan.Password.ValueString(),
 		PasswordUse:          plan.PasswordUse.ValueString(),
 		FooterActive:         plan.FooterActive.ValueBool(),
@@ -336,11 +355,11 @@ func (r *IdentityResource) Update(ctx context.Context, request resource.UpdateRe
 
 	identity := &model.Identity{
 		Name:                 plan.Name.ValueString(),
-		MaySend:              plan.MaySend.ValueBool(),
-		MayReceive:           plan.MayReceive.ValueBool(),
-		MayAccessImap:        plan.MayAccessImap.ValueBool(),
-		MayAccessPop3:        plan.MayAccessPop3.ValueBool(),
-		MayAccessManageSieve: plan.MayAccessManageSieve.ValueBool(),
+		MaySend:              boolOrDefault(plan.MaySend, true),
+		MayReceive:           boolOrDefault(plan.MayReceive, true),
+		MayAccessImap:        boolOrDefault(plan.MayAccessImap, true),
+		MayAccessPop3:        boolOrDefault(plan.MayAccessPop3, true),
+		MayAccessManageSieve: boolOrDefault(plan.MayAccessManageSieve, false),
 		Password:             plan.Password.ValueString(),
 		PasswordUse:          plan.PasswordUse.ValueString(),
 		FooterActive:         plan.FooterActive.ValueBool(),

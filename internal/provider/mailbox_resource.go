@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -148,6 +149,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_send": schema.BoolAttribute{
 				Description:         "Whether this mailbox is allowed to send emails.",
@@ -155,6 +159,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_receive": schema.BoolAttribute{
 				Description:         "Whether this mailbox is allowed to receive emails.",
@@ -162,6 +169,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_access_imap": schema.BoolAttribute{
 				Description:         "Whether this mailbox is allowed to use IMAP.",
@@ -169,6 +179,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_access_pop3": schema.BoolAttribute{
 				Description:         "Whether this mailbox is allowed to use POP3.",
@@ -176,6 +189,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"may_access_manage_sieve": schema.BoolAttribute{
 				Description:         "Whether this mailbox is allowed to manage the mail sieve.",
@@ -183,6 +199,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"password": schema.StringAttribute{
 				Description:         "The password of this mailbox.",
@@ -239,6 +258,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"expires_on": schema.StringAttribute{
 				Description:         "The expiration date of this mailbox.",
@@ -253,6 +275,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"sender_denylist": schema.SetAttribute{
 				Description:         "The email addresses of senders that will always be denied delivery.",
@@ -308,6 +333,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"auto_respond_subject": schema.StringAttribute{
 				Description:         "The subject of the automatic response.",
@@ -336,6 +364,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"footer_plain_body": schema.StringAttribute{
 				Description:         "The footer of this mailbox in text/plain format.",
@@ -436,11 +467,11 @@ func (r *MailboxResource) Create(ctx context.Context, request resource.CreateReq
 		LocalPart:             plan.LocalPart.ValueString(),
 		Name:                  plan.Name.ValueString(),
 		IsInternal:            plan.IsInternal.ValueBool(),
-		MaySend:               plan.MaySend.ValueBool(),
-		MayReceive:            plan.MayReceive.ValueBool(),
-		MayAccessImap:         plan.MayAccessImap.ValueBool(),
-		MayAccessPop3:         plan.MayAccessPop3.ValueBool(),
-		MayAccessManageSieve:  plan.MayAccessManageSieve.ValueBool(),
+		MaySend:               boolOrDefault(plan.MaySend, true),
+		MayReceive:            boolOrDefault(plan.MayReceive, true),
+		MayAccessImap:         boolOrDefault(plan.MayAccessImap, true),
+		MayAccessPop3:         boolOrDefault(plan.MayAccessPop3, true),
+		MayAccessManageSieve:  boolOrDefault(plan.MayAccessManageSieve, false),
 		Password:              plan.Password.ValueString(),
 		PasswordRecoveryEmail: plan.PasswordRecoveryEmail.ValueString(),
 		PasswordMethod:        plan.PasswordMethod.ValueString(),
@@ -653,11 +684,11 @@ func (r *MailboxResource) Update(ctx context.Context, request resource.UpdateReq
 	mailbox := &model.Mailbox{
 		Name:                  plan.Name.ValueString(),
 		IsInternal:            plan.IsInternal.ValueBool(),
-		MaySend:               plan.MaySend.ValueBool(),
-		MayReceive:            plan.MayReceive.ValueBool(),
-		MayAccessImap:         plan.MayAccessImap.ValueBool(),
-		MayAccessPop3:         plan.MayAccessPop3.ValueBool(),
-		MayAccessManageSieve:  plan.MayAccessManageSieve.ValueBool(),
+		MaySend:               boolOrDefault(plan.MaySend, true),
+		MayReceive:            boolOrDefault(plan.MayReceive, true),
+		MayAccessImap:         boolOrDefault(plan.MayAccessImap, true),
+		MayAccessPop3:         boolOrDefault(plan.MayAccessPop3, true),
+		MayAccessManageSieve:  boolOrDefault(plan.MayAccessManageSieve, false),
 		Password:              plan.Password.ValueString(),
 		PasswordRecoveryEmail: plan.PasswordRecoveryEmail.ValueString(),
 		SpamAction:            plan.SpamAction.ValueString(),
