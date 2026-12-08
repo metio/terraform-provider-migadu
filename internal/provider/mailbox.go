@@ -55,3 +55,13 @@ func MailboxImportError(id string) diag.Diagnostic {
 		standardImportErrorDetail("local_part@domain_name", id),
 	)
 }
+
+// boolOrDefault returns the configured value, or fallback when the attribute
+// is null or unknown. Sending the Go zero value of an unset permission would
+// switch it off at Migadu.
+func boolOrDefault(value types.Bool, fallback bool) bool {
+	if value.IsNull() || value.IsUnknown() {
+		return fallback
+	}
+	return value.ValueBool()
+}
