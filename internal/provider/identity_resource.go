@@ -230,6 +230,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"footer_html_body": schema.StringAttribute{
 				Description:         "The footer of the identity in 'text/html' format.",
@@ -237,6 +240,9 @@ func (r *IdentityResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 		},
 	}
