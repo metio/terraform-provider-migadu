@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -132,6 +133,9 @@ func (r *AliasResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"expirable": schema.BoolAttribute{
 				Description:         "Whether this alias expires at some time.",
@@ -139,6 +143,9 @@ func (r *AliasResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"expires_on": schema.StringAttribute{
 				Description:         "The expiration date of this alias.",
@@ -146,6 +153,9 @@ func (r *AliasResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"remove_upon_expiry": schema.BoolAttribute{
 				Description:         "Whether to remove this alias upon expiry.",
@@ -153,6 +163,9 @@ func (r *AliasResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 		},
 	}

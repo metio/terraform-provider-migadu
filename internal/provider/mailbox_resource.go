@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -221,7 +222,10 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
-				CustomType:          custom_types.EmailAddressType{},
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				CustomType: custom_types.EmailAddressType{},
 				Validators: []validator.String{
 					stringvalidator.AtLeastOneOf(path.MatchRoot("password")),
 					stringvalidator.LengthAtLeast(1),
@@ -244,6 +248,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"spam_aggressiveness": schema.StringAttribute{
 				Description:         "How aggressive will spam be detected in this mailbox.",
@@ -251,6 +258,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"expirable": schema.BoolAttribute{
 				Description:         "Whether this mailbox expires in the future.",
@@ -268,6 +278,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"remove_upon_expiry": schema.BoolAttribute{
 				Description:         "Whether this mailbox will be removed upon expiry.",
@@ -285,6 +298,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Set{
+					setplanmodifier.UseStateForUnknown(),
+				},
 				CustomType: custom_types.EmailAddressSetType{
 					SetType: types.SetType{
 						ElemType: custom_types.EmailAddressType{},
@@ -297,6 +313,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Set{
+					setplanmodifier.UseStateForUnknown(),
+				},
 				CustomType: custom_types.EmailAddressSetType{
 					SetType: types.SetType{
 						ElemType: custom_types.EmailAddressType{},
@@ -309,6 +328,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Set{
+					setplanmodifier.UseStateForUnknown(),
+				},
 				CustomType: custom_types.EmailAddressSetType{
 					SetType: types.SetType{
 						ElemType: custom_types.EmailAddressType{},
@@ -321,6 +343,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.Set{
+					setplanmodifier.UseStateForUnknown(),
+				},
 				CustomType: custom_types.EmailAddressSetType{
 					SetType: types.SetType{
 						ElemType: custom_types.EmailAddressType{},
@@ -343,6 +368,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"auto_respond_body": schema.StringAttribute{
 				Description:         "The body of the automatic response.",
@@ -350,6 +378,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"auto_respond_expires_on": schema.StringAttribute{
 				Description:         "The expiration date of the automatic response.",
@@ -357,6 +388,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"footer_active": schema.BoolAttribute{
 				Description:         "Whether the footer of this mailbox is active.",
@@ -374,6 +408,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"footer_html_body": schema.StringAttribute{
 				Description:         "The footer of this mailbox in text/html format.",
@@ -381,6 +418,9 @@ func (r *MailboxResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:            false,
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 		},
 	}
