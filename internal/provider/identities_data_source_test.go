@@ -15,6 +15,9 @@ import (
 
 	fwdatasource "github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/metio/migadu-client.go/model"
 	"github.com/metio/migadu-client.go/simulator"
 	"github.com/metio/terraform-provider-migadu/internal/provider"
@@ -309,4 +312,26 @@ func TestIdentitiesDataSource_Configuration_Errors(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestIdentitiesDataSource_API_Empty(t *testing.T) {
+	server := httptest.NewServer(simulator.MigaduAPI(t, &simulator.State{}))
+	defer server.Close()
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: providerConfig(server.URL) + `
+					data "migadu_identities" "test" {
+						domain_name = "example.com"
+						local_part = "test"
+					}
+				`,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("data.migadu_identities.test", tfjsonpath.New("identities"), knownvalue.ListExact([]knownvalue.Check{})),
+				},
+			},
+		},
+	})
 }
