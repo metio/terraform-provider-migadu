@@ -350,6 +350,7 @@ func (d *MailboxesDataSource) Read(ctx context.Context, request datasource.ReadR
 		return
 	}
 
+	data.Mailboxes = make([]MailboxModel, 0, len(mailboxes.Mailboxes))
 	for _, mailbox := range mailboxes.Mailboxes {
 		senderDenyList, diags := custom_types.NewEmailAddressSetValueFrom(ctx, mailbox.SenderDenyList)
 		response.Diagnostics.Append(diags...)

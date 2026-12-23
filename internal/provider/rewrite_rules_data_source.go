@@ -157,6 +157,7 @@ func (d *RewriteRulesDataSource) Read(ctx context.Context, request datasource.Re
 		return
 	}
 
+	data.Rewrites = make([]RewriteRuleModel, 0, len(rewrites.RewriteRules))
 	for _, rewrite := range rewrites.RewriteRules {
 		destinations, diags := custom_types.NewEmailAddressSetValueFrom(ctx, rewrite.Destinations)
 		response.Diagnostics.Append(diags...)

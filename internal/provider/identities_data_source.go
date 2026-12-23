@@ -218,6 +218,7 @@ func (d *IdentitiesDataSource) Read(ctx context.Context, request datasource.Read
 		return
 	}
 
+	data.Identities = make([]IdentityModel, 0, len(identities.Identities))
 	for _, identity := range identities.Identities {
 		model := IdentityModel{
 			LocalPart:            types.StringValue(identity.LocalPart),

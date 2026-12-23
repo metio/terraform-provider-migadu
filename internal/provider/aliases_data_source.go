@@ -180,6 +180,7 @@ func (d *AliasesDataSource) Read(ctx context.Context, request datasource.ReadReq
 		return
 	}
 
+	data.Aliases = make([]AliasModel, 0, len(aliases.Aliases))
 	for _, alias := range aliases.Aliases {
 		destinations, diags := custom_types.NewEmailAddressSetValueFrom(ctx, alias.Destinations)
 		response.Diagnostics.Append(diags...)
