@@ -7,9 +7,7 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -198,11 +196,9 @@ func (r *RewriteRuleResource) Read(ctx context.Context, request resource.ReadReq
 
 	rewrite, err := r.MigaduClient.GetRewriteRule(ctx, state.DomainName.ValueString(), state.Name.ValueString())
 	if err != nil {
-		if requestError, ok := errors.AsType[*client.RequestError](err); ok {
-			if requestError.StatusCode == http.StatusNotFound {
-				response.State.RemoveResource(ctx)
-				return
-			}
+		if isNotFound(err) {
+			response.State.RemoveResource(ctx)
+			return
 		}
 		response.Diagnostics.Append(RewriteRuleReadError(err))
 		return
@@ -268,7 +264,7 @@ func (r *RewriteRuleResource) Delete(ctx context.Context, request resource.Delet
 	}
 
 	_, err := r.MigaduClient.DeleteRewriteRule(ctx, state.DomainName.ValueString(), state.Name.ValueString())
-	if err != nil {
+	if err != nil && !isNotFound(err) {
 		response.Diagnostics.Append(RewriteRuleDeleteError(err))
 		return
 	}
