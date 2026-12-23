@@ -8,6 +8,7 @@ package provider_test
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,9 +31,10 @@ func (c *capturedResponse) Header() http.Header         { return c.header }
 func (c *capturedResponse) Write(b []byte) (int, error) { return c.body.Write(b) }
 func (c *capturedResponse) WriteHeader(status int)      { c.status = status }
 
-// lowerCasingAPI forwards to the simulator and lower-cases local_part in
-// every successful GET answer, the way Migadu would if it normalised the
-// spelling of a local part.
+// lowerCasingAPI forwards to the simulator and lower-cases the top-level
+// local_part of a successful GET answer, the way Migadu would if it normalised
+// the spelling of a local part. Answers without that field, such as the list of
+// mailboxes, pass unchanged.
 func lowerCasingAPI(t *testing.T) *httptest.Server {
 	t.Helper()
 	api := simulator.MigaduAPI(t, &simulator.State{})
@@ -55,9 +57,7 @@ func lowerCasingAPI(t *testing.T) *httptest.Server {
 				}
 			}
 		}
-		for key, values := range captured.header {
-			w.Header()[key] = values
-		}
+		maps.Copy(w.Header(), captured.header)
 		w.Header().Del("Content-Length")
 		w.WriteHeader(captured.status)
 		_, _ = w.Write(body)
