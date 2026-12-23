@@ -48,6 +48,6 @@ provider "migadu" {
 - `endpoint` (String) The API endpoint to use. Can be specified with the `MIGADU_ENDPOINT` environment variable. Defaults to `https://api.migadu.com/v1/`. Take a look at https://www.migadu.com/api/#api-requests for more information.
 - `rate_interval` (String) The interval over which `rate_limit` requests are allowed, as a Go duration string (e.g. `2m`, `30s`). Can be specified with the `MIGADU_RATE_INTERVAL` environment variable. Defaults to `2m`.
 - `rate_limit` (Number) The maximum number of API requests allowed per `rate_interval`. Can be specified with the `MIGADU_RATE_LIMIT` environment variable. Defaults to `60`. Set to `0` to disable client-side rate limiting.
-- `timeout` (Number) The timeout to apply for HTTP requests in seconds. Can be specified with the `MIGADU_TIMEOUT` environment variable. Defaults to `10`.
+- `timeout` (Number) The timeout to apply for HTTP requests in seconds. Must be a positive number of seconds. Can be specified with the `MIGADU_TIMEOUT` environment variable. Defaults to `10`.
 - `token` (String, Sensitive) The API key to use. Can be specified with the `MIGADU_TOKEN` environment variable. Take a look at https://www.migadu.com/api/#api-keys for more information.
 - `username` (String, Sensitive) The username to use. Can be specified with the `MIGADU_USERNAME` environment variable. Take a look at https://www.migadu.com/api/#api-requests for more information.
