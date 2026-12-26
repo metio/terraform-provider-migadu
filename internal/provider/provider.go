@@ -66,8 +66,8 @@ func (p *MigaduProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 				Sensitive:           true,
 			},
 			"timeout": schema.Int64Attribute{
-				Description:         "The timeout to apply for HTTP requests in seconds. Can be specified with the 'MIGADU_TIMEOUT' environment variable. Defaults to '10'.",
-				MarkdownDescription: "The timeout to apply for HTTP requests in seconds. Can be specified with the `MIGADU_TIMEOUT` environment variable. Defaults to `10`.",
+				Description:         "The timeout to apply for HTTP requests in seconds. Must be a positive number of seconds. Can be specified with the 'MIGADU_TIMEOUT' environment variable. Defaults to '10'.",
+				MarkdownDescription: "The timeout to apply for HTTP requests in seconds. Must be a positive number of seconds. Can be specified with the `MIGADU_TIMEOUT` environment variable. Defaults to `10`.",
 				Optional:            true,
 			},
 			"rate_limit": schema.Int64Attribute{
@@ -224,6 +224,12 @@ func (p *MigaduProvider) Configure(ctx context.Context, request provider.Configu
 			path.Root("timeout"),
 			"Invalid Migadu API Timeout",
 			"The supplied timeout value cannot be parsed into a duration: "+err.Error(),
+		)
+	} else if duration <= 0 {
+		response.Diagnostics.AddAttributeError(
+			path.Root("timeout"),
+			"Invalid Migadu API Timeout",
+			"The supplied timeout value must be a positive number of seconds.",
 		)
 	}
 
