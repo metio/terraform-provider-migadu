@@ -7,9 +7,7 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
@@ -233,11 +231,9 @@ func (r *AliasResource) Read(ctx context.Context, request resource.ReadRequest, 
 
 	alias, err := r.MigaduClient.GetAlias(ctx, state.DomainName.ValueString(), state.LocalPart.ValueString())
 	if err != nil {
-		if requestError, ok := errors.AsType[*client.RequestError](err); ok {
-			if requestError.StatusCode == http.StatusNotFound {
-				response.State.RemoveResource(ctx)
-				return
-			}
+		if isNotFound(err) {
+			response.State.RemoveResource(ctx)
+			return
 		}
 		response.Diagnostics.Append(AliasReadError(err))
 		return
@@ -309,7 +305,7 @@ func (r *AliasResource) Delete(ctx context.Context, request resource.DeleteReque
 	}
 
 	_, err := r.MigaduClient.DeleteAlias(ctx, state.DomainName.ValueString(), state.LocalPart.ValueString())
-	if err != nil {
+	if err != nil && !isNotFound(err) {
 		response.Diagnostics.Append(AliasDeleteError(err))
 		return
 	}

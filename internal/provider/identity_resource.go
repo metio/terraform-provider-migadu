@@ -7,9 +7,7 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -319,11 +317,9 @@ func (r *IdentityResource) Read(ctx context.Context, request resource.ReadReques
 
 	identity, err := r.MigaduClient.GetIdentity(ctx, state.DomainName.ValueString(), state.LocalPart.ValueString(), state.Identity.ValueString())
 	if err != nil {
-		if requestError, ok := errors.AsType[*client.RequestError](err); ok {
-			if requestError.StatusCode == http.StatusNotFound {
-				response.State.RemoveResource(ctx)
-				return
-			}
+		if isNotFound(err) {
+			response.State.RemoveResource(ctx)
+			return
 		}
 		response.Diagnostics.Append(IdentityReadError(err))
 		return
@@ -403,7 +399,7 @@ func (r *IdentityResource) Delete(ctx context.Context, request resource.DeleteRe
 	}
 
 	_, err := r.MigaduClient.DeleteIdentity(ctx, state.DomainName.ValueString(), state.LocalPart.ValueString(), state.Identity.ValueString())
-	if err != nil {
+	if err != nil && !isNotFound(err) {
 		response.Diagnostics.Append(IdentityDeleteError(err))
 		return
 	}

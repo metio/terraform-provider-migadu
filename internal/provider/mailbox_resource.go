@@ -7,9 +7,7 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -575,11 +573,9 @@ func (r *MailboxResource) Read(ctx context.Context, request resource.ReadRequest
 
 	mailbox, err := r.MigaduClient.GetMailbox(ctx, state.DomainName.ValueString(), state.LocalPart.ValueString())
 	if err != nil {
-		if requestError, ok := errors.AsType[*client.RequestError](err); ok {
-			if requestError.StatusCode == http.StatusNotFound {
-				response.State.RemoveResource(ctx)
-				return
-			}
+		if isNotFound(err) {
+			response.State.RemoveResource(ctx)
+			return
 		}
 		response.Diagnostics.Append(MailboxReadError(err))
 		return
@@ -790,7 +786,7 @@ func (r *MailboxResource) Delete(ctx context.Context, request resource.DeleteReq
 	}
 
 	_, err := r.MigaduClient.DeleteMailbox(ctx, state.DomainName.ValueString(), state.LocalPart.ValueString())
-	if err != nil {
+	if err != nil && !isNotFound(err) {
 		response.Diagnostics.Append(MailboxDeleteError(err))
 		return
 	}
