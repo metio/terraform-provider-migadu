@@ -640,7 +640,6 @@ func (r *MailboxResource) Read(ctx context.Context, request resource.ReadRequest
 	state.ID = custom_types.NewEmailAddressValue(CreateMailboxID(state.LocalPart, state.DomainName))
 	state.Address = custom_types.NewEmailAddressValue(mailbox.Address)
 	state.Name = types.StringValue(mailbox.Name)
-	state.LocalPart = types.StringValue(mailbox.LocalPart)
 	state.IsInternal = types.BoolValue(mailbox.IsInternal)
 	state.MaySend = types.BoolValue(mailbox.MaySend)
 	state.MayReceive = types.BoolValue(mailbox.MayReceive)
