@@ -12,6 +12,11 @@ permissions:
 jobs:
   go:
     name: Golang
+    # The full build runs once per change, in the merge group: on a pull
+    # request this job is skipped, which Verify counts as passed, because the
+    # change already passed the full local gate before it was pushed. The Linux
+    # and Windows tests below need this job, so they are skipped with it.
+    if: github.event_name == 'merge_group'
     uses: metio/ci/.github/workflows/golang.yml@c6ac7dae6ccea6e23d014aaf3620b3770dfae402 # metio/ci#94
     with:
       packages: . ./internal/...
