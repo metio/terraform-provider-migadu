@@ -5,6 +5,9 @@ module github.com/metio/terraform-provider-migadu
 
 go 1.26.0
 
+// Temporary until domain support is released upstream.
+replace github.com/metio/migadu-client.go => github.com/andrejpavlovic/migadu-client.go v1.20261229.1353-0.20261231143542-0ebd43642cec
+
 require (
 	github.com/gruntwork-io/terratest v1.0.1
 	github.com/hashicorp/terraform-plugin-docs v0.25.0
